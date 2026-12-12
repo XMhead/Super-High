@@ -1,0 +1,80 @@
+--- a/aizzzapi-balance/main.js
++++ b/aizzzapi-balance/main.js
+@@ -9,6 +9,8 @@
+ 
+ export default function activate(ctx) {
+   const { document: doc, window: win } = ctx.unsafe
++  const structured = typeof ctx.ui.publishCard === "function"
++  const native = ctx.app.host === 'gpui'
+   const providers = PROVIDERS.map(provider => createCard(doc, provider, ctx.storage.get(provider.storageKey)))
+   const scriptPath = `${ctx.app.plugin.rootPath.replace(/\\/g, '/')}/query_balance.py`
+   let disposed = false
+@@ -18,6 +20,18 @@
+ 
+   function render(provider) {
+     const { card, list, value, bar, status, result, error, busy } = provider
++    if (structured) {
++      const currency = result?.currency === 'USD' ? '美元' : result?.currency === 'CNY' ? '元' : result?.currency
++      const updated = result ? TIME_FORMAT.format(new Date(result.queriedAt)) : ''
++      ctx.ui.publishCard({
++        id: provider.id, placement: 'pet', title: provider.title, command: 'refresh', busy,
++        status: error ? (updated ? '上次结果 · ' + updated + ' · ' + error : error)
++          : busy ? '正在更新…' : updated ? '更新于 ' + updated : '暂时没有可显示的额度',
++        rows: result ? [AMOUNT_FORMAT.format(result.balance) + '/' + BALANCE_BAR_MAX + ' ' + currency] : [],
++        progress: result ? result.balance / BALANCE_BAR_MAX * 100 : undefined,
++      })
++      return
++    }
+     list.hidden = !result
+     card.setAttribute('aria-busy', String(busy))
+     card.dataset.state = error ? 'error' : busy ? 'loading' : result ? 'ready' : 'empty'
+@@ -65,7 +79,7 @@
+ 
+   function schedule() {
+     clearTimer()
+-    if (!disposed && !doc.hidden) timer = win.setTimeout(check, REFRESH_INTERVAL)
++    if ((!native || structured) && !disposed && !doc.hidden) timer = win.setTimeout(check, REFRESH_INTERVAL)
+   }
+ 
+   function check() {
+@@ -118,17 +132,34 @@
+     else if (needsRefresh()) void check()
+     else schedule()
+   }
+-  doc.addEventListener('click', clickHeaderRefresh, true)
+-  doc.addEventListener('visibilitychange', visibility)
+   const observer = new win.MutationObserver(records => {
+     if (records.some(record => Array.from(record.addedNodes).some(node =>
+       node.nodeType === 1 && (node.matches('.superhigh-pet, .superhigh-pet-panel') || node.querySelector('.superhigh-pet, .superhigh-pet-panel'))
+     ))) mount()
+   })
+-  observer.observe(doc.body, { childList: true, subtree: true })
+-  const unregister = ctx.ui.registerCommand({ id: 'refresh', title: '刷新管家渠道额度', run: check })
+-  mount()
+-  void check()
++  const unregister = ctx.ui.registerCommand({
++    id: 'refresh', title: '刷新管家渠道额度',
++    run: async () => {
++      await check()
++      if (!native || disposed) return
++      ctx.ui.toast(providers.map(({ title, result, error }) => {
++        if (!result) return title + '：' + (error || '没有可用结果')
++        const amount = AMOUNT_FORMAT.format(result.balance) + ' ' + result.currency
++        return title + '：' + amount + (error ? '（上次结果，' + error + '）' : '')
++      }).join(' · '))
++    },
++  })
++  if (structured) {
++    doc.addEventListener('visibilitychange', visibility)
++    for (const provider of providers) render(provider)
++    void check()
++  } else if (!native) {
++    doc.addEventListener('click', clickHeaderRefresh, true)
++    doc.addEventListener('visibilitychange', visibility)
++    observer.observe(doc.body, { childList: true, subtree: true })
++    mount()
++    void check()
++  }
+   return () => {
+     disposed = true
+     clearTimer()

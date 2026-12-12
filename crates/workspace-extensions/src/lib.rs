@@ -1,0 +1,10 @@
+pub mod commands;
+pub mod dsh;
+pub mod plugin_shell;
+pub mod plugins;
+pub mod projects;
+pub mod skill_agent_paths;
+pub mod skills;
+pub mod script_tools;
+pub mod script_usage;
+pub mod skill_management;

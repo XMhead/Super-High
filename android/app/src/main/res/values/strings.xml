@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Super High</string>
+    <string name="title_activity_main">Super High</string>
+    <string name="package_name">com.superhigh.mobile</string>
+    <string name="custom_url_scheme">com.superhigh.mobile</string>
+    <string name="phone_control_name">Super High 手机控制</string>
+    <string name="phone_control_description">允许已连接的电脑读取当前界面、截图、点击、滑动和输入文字。可随时在此关闭。</string>
+</resources>

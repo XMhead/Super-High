@@ -1,0 +1,344 @@
+schema: agent-skill-v1
+name: superhigh-html
+summary: superhigh-html 的领域操作与工作流
+methods:
+  mobile_apk_download_check:
+    summary: 在本机回环验证 APK 下载页、文件摘要及无关路径响应
+    runtime: node
+    entry: ../scripts/serve-mobile-apk.mjs
+    keywords: [APK, 配对手机, 局域网更新, 下载验收]
+    params:
+      apk: {type: string, required: true, min_length: 1}
+    argv:
+    - {param: apk, flag: --apk}
+    - --check
+  native_file_dialog_inspect:
+    summary: 读取指定进程的文件打开对话框目录；可取消或提交现存文件，核验目录与窗口退出
+    runtime: pwsh
+    entry: ../scripts/inspect-file-dialog.ps1
+    keywords: [附件目录, 文件选择, 资源管理器路径, 原生对话框, UIAutomation]
+    params:
+      pid: {type: integer, required: true}
+      hwnd: {type: integer}
+      expected_directory: {type: string, min_length: 1}
+      cancel: {type: boolean, default: false}
+      select_paths: {type: array, min_items: 1, items: {type: string, min_length: 1}, description: '现存文件的绝对路径数组，与 cancel 互斥'}
+      timeout: {type: integer, default: 8}
+    argv:
+    - {param: pid, flag: -ProcessId}
+    - {param: hwnd, flag: -Hwnd}
+    - {param: expected_directory, flag: -ExpectedDirectory}
+    - {param: cancel, flag: -Cancel}
+    - {param: select_paths, flag: -SelectPathsJson, format: json}
+    - {param: timeout, flag: -TimeoutSeconds}
+  agent_mcp_check_check:
+    summary: Check a deployed SuperHigh stdio MCP entry and read-only desktop bridge without creating tasks：check
+    runtime: python
+    entry: ../scripts/check-agent-mcp.py
+    keywords:
+    - SuperHigh MCP
+    - stdio 检查
+    - Agent 调度验收
+    argv:
+    - param: cli
+      flag: --cli
+    - param: timeout
+      flag: --timeout
+    - param: output
+      flag: --output
+    - param: mobile
+      flag: --mobile
+    params:
+      cli:
+        type: string
+        required: true
+        min_length: 1
+      timeout:
+        type: integer
+        default: 50
+      output:
+        type: string
+        min_length: 1
+      mobile:
+        type: boolean
+  cli_environment_inspect_inspect:
+    summary: Read model selection and session markers from exact Windows x64 process IDs without exposing credential values：inspect
+    runtime: python
+    entry: ../scripts/inspect-cli-environment.py
+    keywords:
+    - CLI 环境继承
+    - 模型污染
+    - 进程环境取证
+    argv:
+    - --json
+    - param: pid
+      flag: --pid
+    params:
+      pid:
+        type: integer
+        required: true
+  cli_environment_inspect_self_test:
+    summary: Read model selection and session markers from exact Windows x64 process IDs without exposing credential values：self-test
+    runtime: python
+    entry: ../scripts/inspect-cli-environment.py
+    keywords:
+    - CLI 环境继承
+    - 模型污染
+    - 进程环境取证
+    argv:
+    - --self-test
+    - --json
+    params: {}
+  desktop_preview_inspect_inspect:
+    summary: 按页面 URL 与可选 target ID 读取 HTML、IUI、聊天阅读器与用量、主题、元素样式、表单及通知的有界证据
+    runtime: node
+    entry: ../scripts/inspect-preview.mjs
+    keywords:
+    - HTML 图片不显示
+    - IUI 媒体取证
+    - 聊天历史与分栏取证
+    - 正文与输入框宽度和中心线对齐
+    - 长会话步骤分批与全文展开
+    - 历史与实时聊天目标核验
+    - 会话工作区默认折叠
+    - 聊天消息接收确认
+    - 聊天用量与费用取证
+    - Codex 模型与 Fast 状态确认
+    - 聊天模式仍加载终端
+    - 终端 WebGPU 与 DOM 回退
+    - Wraith WASM 加载与缩放
+    - Plan 与异步提问验收
+    - 内嵌界面主题颜色不一致
+    - 管家通知未出现
+    - Codex 队列通知
+    - 独立编辑器多窗口取证
+    - HTML 表单状态与参数传递
+    - Markdown 表格边框不清晰或裁切
+    - 多行路径链接点击无变化
+    argv:
+    - param: cdp
+      flag: --cdp
+    - param: page_url
+      flag: --page-url
+    - param: target_id
+      flag: --target-id
+    - param: view
+      flag: --view
+    - param: frame_title
+      flag: --frame-title
+    - param: selector
+      flag: --selector
+    - param: theme_token
+      flag: --theme-token
+    - param: expect_renderer
+      flag: --expect-renderer
+    - param: expect_chat_mode
+      flag: --expect-chat-mode
+    - param: expect_chat_alignment
+      flag: --expect-chat-alignment
+    - param: session_id
+      flag: --session-id
+    - param: limit
+      flag: --limit
+    params:
+      cdp:
+        type: string
+        required: true
+        min_length: 1
+      page_url:
+        type: string
+        required: true
+        min_length: 1
+      target_id:
+        type: string
+        min_length: 1
+      view:
+        type: string
+        required: true
+        enum: [html, iui, chat, notices, theme, element, terminal]
+      frame_title:
+        type: string
+        min_length: 1
+      selector:
+        type: string
+        min_length: 1
+      theme_token:
+        type: string
+        min_length: 1
+      expect_renderer:
+        type: string
+        enum: [webgpu, dom]
+      expect_chat_mode:
+        type: string
+        enum: [history, live]
+      expect_chat_alignment:
+        type: boolean
+        default: false
+      session_id:
+        type: string
+        min_length: 1
+      limit:
+        type: integer
+        default: 8
+  rendered_font_inspect:
+    summary: 读取指定页面的实际字形来源并比较采样字重的像素差异
+    runtime: node
+    entry: workspace:scripts/inspect-rendered-fonts.mjs
+    keywords: [聊天粗体, 中文字体回退, 可变字体, 字形, 字重验收]
+    argv:
+    - { param: cdp, flag: --cdp }
+    - { param: page_url, flag: --page-url }
+    - { param: frame_url, flag: --frame-url }
+    - { param: selector, flag: --selector }
+    - { param: limit, flag: --limit }
+    - { param: weight_sample, flag: --weight-sample }
+    - { param: output, flag: --output }
+    params:
+      cdp: { type: string, required: true, min_length: 1 }
+      page_url: { type: string, required: true, min_length: 1 }
+      frame_url: { type: string, min_length: 1 }
+      selector: { type: string, min_length: 1 }
+      limit: { type: integer, description: 每帧采样上限，1 到 100 }
+      weight_sample: { type: string, min_length: 1, description: 用于比较字重的同一段文字，最多 40 字符 }
+      output: { type: string, min_length: 1 }
+  native_video_inspect_inspect:
+    summary: 读取指定桌面进程的原生视频窗口可见性和裁剪区域，可选输出目标窗口原分辨率 PNG
+    runtime: python
+    entry: ../scripts/inspect-native-video.py
+    keywords:
+    - MP4 只有进度没有画面
+    - 原生视频遮挡
+    - 视频裁剪区域
+    - HWND 取证
+    - 视频窗口截图
+    argv:
+    - param: pid
+      flag: --pid
+    - param: hwnd
+      flag: --hwnd
+    - param: output
+      flag: --output
+    - param: limit
+      flag: --limit
+    params:
+      pid:
+        type: integer
+        required: true
+      hwnd:
+        type: integer
+      output:
+        type: string
+        min_length: 1
+      limit:
+        type: integer
+        default: 8
+  phone_ui_check_check:
+    summary: 通过专属 CDP 检查真机 UI、连接恢复、会话模式、软键盘布局及文件预览
+    runtime: node
+    entry: ../scripts/check-phone-ui.mjs
+    keywords:
+    - USB 与无线真机界面验收
+    - 手机独立显示
+    - 手机 CDP
+    - 手机聊天与工作模式切换
+    - 手机输入框与软键盘布局
+    - 手机聊天链接预览 Markdown HTML 表格全屏复制
+    - 手机连接被拒绝
+    - 无线调试关闭后局域网直连
+    argv:
+    - param: cdp
+      flag: --cdp
+    - param: smoke
+      flag: --smoke
+    - param: session_mode
+      flag: --session-mode
+    - param: preview_markdown
+      flag: --preview-markdown
+    - param: preview_html
+      flag: --preview-html
+    - param: preview_width
+      flag: --preview-width
+    - param: recovery
+      flag: --recovery
+    - param: lan_fallback
+      flag: --lan-fallback
+    - param: crop
+      flag: --crop
+    - param: output
+      flag: --output
+    params:
+      cdp:
+        type: string
+        required: true
+        min_length: 1
+      smoke:
+        type: boolean
+      session_mode:
+        type: boolean
+        description: 首个会话支持聊天且草稿为空时，检查模式持久化、草稿保留与软键盘布局
+      preview_markdown:
+        type: string
+        min_length: 1
+        description: 活动工作区内含表格的 Markdown 文件路径
+      preview_html:
+        type: string
+        min_length: 1
+        description: 活动工作区内含表格的 HTML 文件路径
+      preview_width:
+        type: integer
+        enum: [360, 390]
+        description: 文件预览验收时模拟的 CSS 视口宽度
+      recovery:
+        type: boolean
+        description: 验证只配置 ADB 转发时的断线与重连
+      lan_fallback:
+        type: boolean
+        description: 已通过局域网连接且配置 ADB 备用通道时，验证两条通道的切换和恢复，与 recovery 互斥
+      crop:
+        type: string
+        min_length: 1
+      output:
+        type: string
+        min_length: 1
+  phone_continuity_check_sample:
+    summary: Read-only sampling of main-screen app identity and target audio during USB debugging or updates：sample
+    runtime: python
+    entry: ../scripts/check-phone-continuity.py
+    keywords:
+    - 主屏不受影响
+    - 后台更新不抢主屏
+    - 手机视频连续性
+    argv:
+    - param: device
+      flag: --device
+    - param: package
+      flag: --package
+    - param: duration
+      flag: --duration
+    - param: require_audio
+      flag: --require-audio
+    - param: output
+      flag: --output
+    - param: adb
+      flag: --adb
+    params:
+      device:
+        type: string
+        required: true
+        min_length: 1
+      package:
+        type: string
+        min_length: 1
+      duration:
+        type: integer
+        default: 90
+      require_audio:
+        type: boolean
+      output:
+        type: string
+        required: true
+        min_length: 1
+      adb:
+        type: string
+        min_length: 1
+workflows: {}

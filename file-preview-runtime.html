@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Super High 文件预览</title>
+    <style>
+      html, body, #app { height: 100%; margin: 0; overflow: hidden; }
+      #app { display: flex; flex-direction: column; }
+      #app > * { flex: 1; min-height: 0; }
+    </style>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/editor-ui/filePreview.ts"></script>
+  </body>
+</html>

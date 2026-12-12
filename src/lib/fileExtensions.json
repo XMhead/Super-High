@@ -1,0 +1,10 @@
+{
+  "model": [".bbmodel"],
+  "java": [".jar"],
+  "yaml": [".yml", ".yaml"],
+  "code": [".ts", ".tsx", ".js", ".jsx", ".vue", ".css", ".html", ".rs"],
+  "data": [".json", ".jsonc", ".lock", ".toml", ".xml", ".ini"],
+  "document": [".md", ".mdx", ".txt"],
+  "image": [".png", ".jpg", ".jpeg", ".gif", ".webp", ".bmp", ".svg", ".ico", ".avif"],
+  "video": [".mp4", ".webm", ".ogg", ".ogv", ".mov", ".mkv", ".avi", ".m4v", ".wmv"]
+}

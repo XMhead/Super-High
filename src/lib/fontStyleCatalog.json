@@ -1,0 +1,11 @@
+[
+  {
+    "id": "anthropic",
+    "name": "Anthropic 字体风格",
+    "roles": {
+      "ui": "anthropic-sans",
+      "content": "anthropic-serif",
+      "mono": "anthropic-mono"
+    }
+  }
+]

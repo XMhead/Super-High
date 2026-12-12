@@ -1,0 +1,39 @@
+.cli-chat-collapse {
+  display: grid;
+  grid-template-rows: 1fr;
+}
+
+.cli-chat-collapse-inner {
+  min-height: 0;
+  min-width: 0;
+  display: flow-root;
+}
+
+.cli-chat-collapse-enter-active,
+.cli-chat-collapse-leave-active {
+  overflow: clip;
+  transition: grid-template-rows 200ms ease-out, opacity 200ms ease-out;
+}
+
+.cli-chat-collapse-leave-active {
+  pointer-events: none;
+  transition-duration: 180ms;
+}
+
+.cli-chat-collapse-enter-from,
+.cli-chat-collapse-leave-to {
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+
+.cli-chat-collapse-chevron {
+  transition: transform 150ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cli-chat-collapse-enter-active,
+  .cli-chat-collapse-leave-active,
+  .cli-chat-collapse-chevron {
+    transition: none;
+  }
+}

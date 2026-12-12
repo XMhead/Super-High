@@ -1,0 +1,21 @@
+[package]
+name = "superhigh-mobile-host"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+anyhow = "1"
+serde = "1"
+serde_json = "1"
+superhigh-agent-host-client = { path = "../agent-host-client" }
+superhigh-workspace-fs = { path = "../workspace-fs" }
+superhigh-workspace-search = { path = "../workspace-search" }
+uuid = { version = "1", features = ["v4"] }
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.59", features = ["Win32_Foundation", "Win32_NetworkManagement_IpHelper", "Win32_NetworkManagement_Ndis", "Win32_Networking_WinSock"] }
+
+[dev-dependencies]
+base64 = "0.22"
+tempfile = "3"

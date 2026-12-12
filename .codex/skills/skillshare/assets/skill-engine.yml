@@ -1,0 +1,221 @@
+schema: agent-skill-v1
+name: skillshare
+workflows:
+  sync_review:
+    summary: 读取技能链接状态并审查同步范围
+    inputs:
+      global:
+        type: boolean
+        default: false
+      project:
+        type: boolean
+        default: false
+      context:
+        type: string
+        required: true
+        description: 预期技能源、目标与冲突处理范围
+    steps:
+    - id: inspect
+      call: status
+      args:
+        global:
+          $ref: inputs.global
+        project:
+          $ref: inputs.project
+    - require:
+        $expr:
+          op: eq
+          args:
+          - $ref: steps.inspect.result.stdout.source.exists
+          - true
+      message: 技能源不存在
+    - id: review
+      judge: 根据目标状态及预期范围，技能源、目标和冲突处理是否明确？
+      evidence:
+        request:
+          $ref: inputs
+        inspection:
+          $ref: steps.inspect.result.stdout
+      returns:
+        passed:
+          type: boolean
+          required: true
+        reason:
+          type: string
+          required: true
+    - require:
+        $ref: steps.review.result.passed
+      message: 证据未满足判断条件
+    outputs:
+      decision:
+        $ref: steps.review.result
+methods:
+  manage:
+    summary: 查看或切换技能启用状态并同步当前范围
+    keywords: [技能, 启用, 禁用, 全局, 项目, 同步]
+    runtime: python
+    entry: ../scripts/superhigh_skillshare.py
+    params:
+      operation:
+        type: string
+        enum: [state, set, sync, history, init]
+        required: true
+        description: state 读取状态，set 切换并同步，sync 同步当前规则，history 只读扫描全部历史，init 显式接入工作区。
+      scope:
+        type: string
+        enum: [global, project]
+        description: state、set、sync 必填；history 不传，init 可省略或使用 project。
+      workspace:
+        type: string
+        description: 精确工作区绝对路径，init 必填；其他操作默认当前目录，history 不传。
+      targets:
+        type: string
+        description: init 的 merge 目标，逗号分隔，默认为 codex,claude,opencode；DSH 须显式选择。
+      skill:
+        type: string
+        description: set 指定技能源相对路径。
+      enabled:
+        type: string
+        enum: ['true', 'false']
+        description: set 指定技能启用状态。
+    argv:
+    - param: operation
+      flag: --operation
+    - param: scope
+      flag: --scope
+    - param: workspace
+      flag: --workspace
+    - param: targets
+      flag: --targets
+    - param: skill
+      flag: --skill
+    - param: enabled
+      flag: --enabled
+  sync:
+    summary: 同步技能链接，支持预览
+    runtime: python
+    entry: ../scripts/superhigh_skillshare.py
+    params:
+      global: &id001
+        type: boolean
+        default: false
+      project: &id002
+        type: boolean
+        default: false
+      json: &id003
+        type: boolean
+        default: true
+      dry_run:
+        type: boolean
+        default: false
+      force:
+        type: boolean
+        default: false
+    argv:
+    - --sync-cli
+    - &id004
+      param: global
+      flag: --global
+    - &id005
+      param: project
+      flag: --project
+    - &id006
+      param: json
+      flag: --json
+    - param: dry_run
+      flag: --dry-run
+    - param: force
+      flag: --force
+  status:
+    summary: 查看技能源和目标状态
+    runtime: executable
+    entry: command:skillshare
+    params: &id007
+      global: *id001
+      project: *id002
+      json: *id003
+    argv:
+    - status
+    - *id004
+    - *id005
+    - *id006
+  list:
+    summary: 按名称筛选已安装技能
+    runtime: executable
+    entry: command:skillshare
+    params:
+      global: *id001
+      project: *id002
+      json: *id003
+      pattern:
+        type: string
+      type:
+        type: string
+        enum:
+        - tracked
+        - local
+        - github
+      sort:
+        type: string
+        enum:
+        - name
+        - newest
+        - oldest
+    argv:
+    - list
+    - param: pattern
+    - *id004
+    - *id005
+    - *id006
+    - param: type
+      flag: --type
+    - param: sort
+      flag: --sort
+    - --no-tui
+  check:
+    summary: 检查所选技能的上游更新
+    runtime: executable
+    entry: command:skillshare
+    params:
+      global: *id001
+      project: *id002
+      json: *id003
+      names:
+        type: array
+        default: []
+    argv:
+    - check
+    - param: names
+      format: repeat
+    - *id004
+    - *id005
+    - *id006
+  targets:
+    summary: 列出已配置的同步目标
+    runtime: executable
+    entry: command:skillshare
+    params: *id007
+    argv:
+    - target
+    - list
+    - *id004
+    - *id005
+    - *id006
+    - --no-tui
+  diff:
+    summary: 比较技能源与同步目标
+    runtime: executable
+    entry: command:skillshare
+    params:
+      global: *id001
+      project: *id002
+      json: *id003
+      target:
+        type: string
+    argv:
+    - diff
+    - param: target
+    - *id004
+    - *id005
+    - *id006
+    - --no-tui

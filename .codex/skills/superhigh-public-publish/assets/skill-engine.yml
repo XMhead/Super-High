@@ -1,0 +1,62 @@
+schema: agent-skill-v1
+name: superhigh-public-publish
+methods:
+  audit_portable_skills:
+    summary: 只读检查内置技能中的个人绝对路径与符号链接
+    keywords: [内置技能, 可复用性, 脱敏, 个人路径]
+    runtime: node
+    entry: ../scripts/audit-portable-skills.mjs
+    params:
+      root:
+        type: string
+        default: .
+        description: 待检查源码树的根目录。
+      manifest:
+        type: string
+        default: .codex/skills/superhigh-public-publish/references/private-manifest.json
+        description: 定义技能目录与测试夹具例外的过滤清单。
+    argv:
+    - param: root
+    - param: manifest
+workflows:
+  review_evidence:
+    summary: 根据证据审核公开源码脱敏
+    keywords:
+    - 公开源码脱敏
+    inputs:
+      root:
+        type: string
+        default: .
+      manifest:
+        type: string
+        default: .codex/skills/superhigh-public-publish/references/private-manifest.json
+      evidence:
+        type: string
+        required: true
+        description: 目标、来源与已取得的具体证据
+    steps:
+    - id: portable_skills
+      call: audit_portable_skills
+      args:
+        root: {$ref: inputs.root}
+        manifest: {$ref: inputs.manifest}
+    - require: {$ref: steps.portable_skills.result.stdout.ok}
+      message: 内置技能可复用性检查失败
+    - id: review
+      judge: 源码快照、脱敏检查及目标范围是否满足公开条件？
+      evidence:
+        source: {$ref: inputs.evidence}
+        portable_skills: {$ref: steps.portable_skills.result.stdout}
+      returns:
+        passed:
+          type: boolean
+          required: true
+        reason:
+          type: string
+          required: true
+    - require:
+        $ref: steps.review.result.passed
+      message: 证据尚不足以通过审核
+    outputs:
+      review:
+        $ref: steps.review.result

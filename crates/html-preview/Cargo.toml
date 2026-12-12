@@ -1,0 +1,22 @@
+[package]
+name = "superhigh-html-preview"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+futures-util = "0.3"
+http-body-util = "0.1"
+hyper = { version = "1", features = ["http1", "server"] }
+hyper-util = { version = "0.1", features = ["tokio"] }
+percent-encoding = "2"
+sha2 = "0.10"
+superhigh-workspace-fs = { path = "../workspace-fs" }
+tokio = { version = "1", features = ["fs", "io-util", "net", "rt", "time"] }
+tokio-util = { version = "0.7", features = ["io"] }
+url = "2"
+
+[dev-dependencies]
+reqwest = { version = "0.13", default-features = false }
+tempfile = "3"
+tokio = { version = "1", features = ["macros", "rt"] }

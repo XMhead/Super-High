@@ -1,0 +1,11 @@
+[package]
+name = "superhigh-workspace-git"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+anyhow = "1"
+serde = { version = "1", features = ["derive"] }
+tempfile = "3"

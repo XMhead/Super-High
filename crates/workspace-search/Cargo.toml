@@ -1,0 +1,22 @@
+[package]
+name = "superhigh-workspace-search"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+anyhow = "1"
+ignore = "=0.4.23"
+notify = "8.2.0"
+regex = "1"
+rusqlite = { version = "0.32", features = ["bundled"] }
+serde = { version = "1", features = ["derive"] }
+superhigh-workspace-fs = { path = "../workspace-fs" }
+tempfile = "3"
+
+[target.'cfg(windows)'.dependencies]
+superhigh-agent-host-client = { path = "../agent-host-client" }
+
+[dev-dependencies]
+serde_json = "1"
